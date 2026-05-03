@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE HAND — Palmistry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:           #04030B;
+  --purple-deep:  #0A0618;
+  --purple-mid:   #16093A;
+  --magenta:      #C4004E;
+  --hot-pink:     #FF1177;
+  --neon-pink:    #FF44AA;
+  --electric-blue:#0055EE;
+  --sky-blue:     #3388FF;
+  --cyan:         #00BBDD;
+  --gold:         #C8960A;
+  --bright-gold:  #FFD060;
+  --orange:       #FF7700;
+  --cream:        #EDE6FA;
+  --dim:          #7766AA;
+  --crimson:      #FF3355;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: 'Cormorant Garamond', 'Georgia', serif;
+  color: var(--cream);
+}
+
+/* ─────────────────── SPARKLES ─────────────────── */
+#sparkle-field {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1;
+  overflow: hidden;
+}
+.sp {
+  position: absolute;
+  animation: twinkle var(--d) ease-in-out infinite;
+  animation-delay: var(--dl);
+}
+.sp::before, .sp::after {
+  content: '';
+  position: absolute;
+  background: var(--c);
+  border-radius: 1px;
+}
+.sp::before { width: var(--s); height: 1.5px; top: 50%; transform: translateY(-50%); box-shadow: 0 0 5px 1px var(--c); }
+.sp::after  { height: var(--s); width: 1.5px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 5px 1px var(--c); }
+@keyframes twinkle {
+  0%,100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1)   rotate(45deg); }
+}
+
+/* ─────────────────── INTRO ─────────────────── */
+#intro {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 35%, #1E0A40 0%, #0C051A 55%, #04030B 100%);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+#intro.exit { opacity: 0; pointer-events: none; transform: scale(1.04); }
+
+.intro-kicker {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 2.2rem;
+}
+.intro-title {
+  font-size: clamp(5rem, 14vw, 10.5rem);
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 0.88;
+  text-align: center;
+  background: linear-gradient(140deg, #FFFFFF 0%, #CC99FF 25%, #FF55BB 55%, #FF9900 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.8rem;
+}
+.intro-sub {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-style: normal;
+  margin-bottom: 4rem;
+}
+.intro-ornament {
+  font-size: 1.4rem;
+  color: var(--gold);
+  opacity: 0.5;
+  margin-bottom: 2.5rem;
+  letter-spacing: 0.6em;
+}
+.begin-btn {
+  padding: 0.9em 3.2em;
+  border: 1px solid var(--magenta);
+  background: transparent;
+  color: var(--hot-pink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+.begin-btn::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--magenta);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.35s ease;
+  z-index: -1;
+}
+.begin-btn:hover { color: #fff; border-color: var(--hot-pink); box-shadow: 0 0 28px rgba(255,17,119,.45); }
+.begin-btn:hover::after { transform: scaleX(1); }
+
+/* ─────────────────── READING ROOM ─────────────────── */
+#room {
+  position: fixed; inset: 0; z-index: 10;
+  display: grid;
+  grid-template-areas: "hdr hdr" "hand panel" "nav nav";
+  grid-template-rows: 52px 1fr 64px;
+  grid-template-columns: 48% 52%;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.9s ease;
+  background: radial-gradient(ellipse at 28% 55%, #130828 0%, #06040F 65%);
+}
+#room.open { opacity: 1; pointer-events: all; }
+
+/* Header */
+#room-hdr {
+  grid-area: hdr;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  border-bottom: 1px solid rgba(200,150,10,.18);
+}
+.hdr-logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.62rem; letter-spacing: 0.45em;
+  text-transform: uppercase; color: var(--gold);
+}
+.hdr-tag {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.78rem; letter-spacing: 0.12em;
+  color: var(--dim); font-style: italic;
+}
+
+/* Hand side */
+#hand-side {
+  grid-area: hand;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+  position: relative;
+}
+#hand-side::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(88,20,200,.12) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+#palm-wrap {
+  position: relative;
+  width: 100%; max-width: 310px;
+}
+
+svg#palm {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 0 18px rgba(110,40,220,.35));
+}
+
+/* SVG hand skin */
+.hand-fill {
+  fill: url(#hGrad);
+  stroke: #4422AA;
+  stroke-width: 1.2;
+}
+.hand-highlight {
+  fill: none;
+  stroke: url(#hHighlight);
+  stroke-width: 1.8;
+  opacity: 0.25;
+}
+
+/* Finger nail shapes */
+.nail { fill: #1A0D3A; stroke: #3B1E88; stroke-width: 0.8; }
+
+/* Palm lines */
+.pline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity .25s, stroke-width .25s, filter .25s;
+}
+.pline:hover, .pline.lit {
+  opacity: 1; stroke-width: 3.2;
+  filter: drop-shadow(0 0 5px var(--lc));
+}
+/* Hit zones (fat, transparent) */
+.hit {
+  fill: none; stroke: transparent;
+  stroke-width: 20; cursor: pointer;
+}
+
+#l-life   { stroke: var(--crimson);  --lc: var(--crimson);  }
+#l-heart  { stroke: var(--neon-pink);--lc: var(--neon-pink); }
+#l-head   { stroke: var(--sky-blue); --lc: var(--sky-blue); }
+#l-fate   { stroke: var(--bright-gold); --lc: var(--bright-gold); }
+#l-sun    { stroke: var(--orange);   --lc: var(--orange);   }
+
+/* Mounts labels on SVG */
+.mount-dot { opacity: 0; transition: opacity .3s; }
+#palm:hover .mount-dot { opacity: 1; }
+
+/* ─────────────────── READING PANEL ─────────────────── */
+#panel {
+  grid-area: panel;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 2.5rem 3rem 2rem 2.5rem;
+  border-left: 1px solid rgba(200,150,10,.14);
+  position: relative; overflow: hidden;
+}
+#panel::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 340px; height: 340px;
+  background: radial-gradient(circle, rgba(180,0,75,.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+/* Prompt state */
+#prompt {
+  text-align: center;
+  transition: opacity .4s;
+}
+.prompt-glyph {
+  font-size: 2.8rem; color: var(--dim); opacity: 0.4;
+  margin-bottom: 1.2rem; display: block;
+}
+.prompt-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.62rem; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--dim);
+}
+
+/* Reading state */
+#reading { display: none; }
+#reading.show {
+  display: block;
+  animation: riseIn .5s ease;
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.r-eyebrow {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.55rem; letter-spacing: 0.45em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.r-title {
+  font-size: 2.1rem; font-weight: 300;
+  line-height: 1.15; margin-bottom: 1.2rem;
+}
+.r-rule {
+  height: 1px; width: 36px;
+  margin-bottom: 1.3rem;
+}
+.r-body {
+  font-size: 1rem; line-height: 1.85;
+  color: #C4B8DC; font-style: italic;
+  margin-bottom: 1.8rem;
+  font-weight: 300;
+}
+.r-verdict {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  text-transform: uppercase;
+  border: 1px solid;
+  display: inline-block;
+  padding: 0.55em 1.2em;
+}
+
+/* ─────────────────── NAV ─────────────────── */
+#nav {
+  grid-area: nav;
+  display: flex;
+  border-top: 1px solid rgba(200,150,10,.14);
+}
+.nb {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.35rem;
+  background: transparent; border: none;
+  border-right: 1px solid rgba(200,150,10,.1);
+  color: var(--dim);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.55rem; letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .25s, background .25s;
+  padding: 0.5rem;
+}
+.nb:last-child { border-right: none; }
+.nb-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  transition: box-shadow .25s;
+}
+.nb:hover, .nb.on { color: var(--cream); background: rgba(255,255,255,.03); }
+.nb:hover .nb-dot, .nb.on .nb-dot { box-shadow: 0 0 9px 3px var(--dc); }
+
+/* ─────────────────── MOBILE ─────────────────── */
+@media (max-width: 680px) {
+  body, html { overflow-y: auto; }
+  #room {
+    position: relative;
+    grid-template-areas: "hdr" "hand" "nav" "panel";
+    grid-template-columns: 1fr;
+    grid-template-rows: 52px minmax(300px, 50vw) 64px auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  #panel { border-left: none; border-top: 1px solid rgba(200,150,10,.14); padding: 2rem; min-height: 260px; }
+}
+</style>
+</head>
+<body>
+
+<div id="sparkle-field"></div>
+
+<!-- ══════════════ INTRO ══════════════ -->
+<section id="intro">
+  <p class="intro-kicker">The ancient art of palmistry</p>
+  <h1 class="intro-title">The<br>Hand</h1>
+  <p class="intro-sub">What the lines reveal</p>
+  <p class="intro-ornament">✦ ✦ ✦</p>
+  <button class="begin-btn" id="begin-btn">Begin Your Reading</button>
+</section>
+
+<!-- ══════════════ ROOM ══════════════ -->
+<div id="room">
+
+  <header id="room-hdr">
+    <span class="hdr-logo">The Hand</span>
+    <span class="hdr-tag">Select a line — let it speak</span>
+  </header>
+
+  <!-- HAND -->
+  <div id="hand-side">
+    <div id="palm-wrap">
+      <svg id="palm" viewBox="0 0 300 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="hGrad" cx="48%" cy="58%" r="52%">
+            <stop offset="0%"   stop-color="#231050"/>
+            <stop offset="55%"  stop-color="#160A38"/>
+            <stop offset="100%" stop-color="#0A0620"/>
+          </radialGradient>
+          <linearGradient id="hHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#9966FF" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#331166" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- ── HAND SILHOUETTE (open right palm facing viewer) ── -->
+        <!-- Single compound path: wrist → up left side → thumb loop →
+             index → middle → ring → pinky → down right → wrist close -->
+        <path class="hand-fill" d="
+          M 80 468
+          C 68 458, 62 440, 62 415
+          L 62 318
+          C 62 298, 54 282, 42 272
+          C 30 262, 26 244, 33 228
+          C 40 212, 56 207, 72 213
+          C 88 219, 96 236, 96 256
+          L 97 298
+          L 98 220
+          C 98 195, 105 177, 120 176
+          C 135 175, 144 193, 144 218
+          L 144 240
+          L 146 196
+          C 146 168, 155 149, 171 148
+          C 187 147, 196 166, 196 194
+          L 194 232
+          L 197 200
+          C 197 172, 206 153, 221 153
+          C 236 153, 244 172, 243 200
+          L 239 242
+          C 241 228, 249 218, 261 220
+          C 273 222, 279 236, 275 258
+          L 255 328
+          C 250 358, 246 392, 244 420
+          C 242 448, 236 464, 218 474
+          C 200 483, 175 485, 152 484
+          C 126 483, 100 476, 80 468
+          Z
+        "/>
+
+        <!-- ── HIGHLIGHT SHEEN (glossy glove look) ── -->
+        <path class="hand-highlight" d="
+          M 90 420 C 84 390, 80 340, 78 290
+          C 77 260, 82 230, 95 210
+          L 112 180 C 122 162, 135 155, 142 160
+        "/>
+        <path class="hand-highlight" d="
+          M 155 168 C 162 155, 172 148, 178 152
+          L 190 170 C 184 158, 175 152, 168 160
+        " opacity="0.15"/>
+
+        <!-- ── FINGERNAILS ── -->
+        <ellipse class="nail" cx="108"  cy="183" rx="10" ry="5.5" transform="rotate(-3 108 183)"/>
+        <ellipse class="nail" cx="159"  cy="163" rx="10" ry="5.5" transform="rotate(-1 159 163)"/>
+        <ellipse class="nail" cx="210"  cy="167" rx="10" ry="5.5" transform="rotate(2 210 167)"/>
+        <ellipse class="nail" cx="252"  cy="228" rx="8.5" ry="5" transform="rotate(18 252 228)"/>
+        <ellipse class="nail" cx="62"   cy="228" rx="8"  ry="5"  transform="rotate(-15 62 228)"/>
+
+        <!-- ── FINGER KNUCKLE LINES (subtle) ── -->
+        <line x1="100" y1="216" x2="120" y2="214" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+        <line x1="101" y1="197" x2="119" y2="196" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+        <line x1="148" y1="200" x2="168" y2="199" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+        <line x1="149" y1="180" x2="167" y2="179" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+        <line x1="198" y1="205" x2="218" y2="204" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+        <line x1="199" y1="184" x2="217" y2="183" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+        <line x1="243" y1="242" x2="258" y2="248" stroke="#3B2088" stroke-width="0.6" opacity="0.45"/>
+
+        <!-- ── PALM CREASE TEXTURE ── -->
+        <path stroke="#2E1870" stroke-width="0.5" fill="none" opacity="0.35"
+          d="M 88 355 Q 150 349 228 356"/>
+        <path stroke="#2E1870" stroke-width="0.5" fill="none" opacity="0.35"
+          d="M 82 388 Q 152 381 232 386"/>
+
+        <!-- ══ PALM LINES ══ -->
+
+        <!-- LIFE LINE: sweeping arc from index-thumb web to wrist left -->
+        <path id="h-life" class="hit"
+          d="M 116 258 C 108 295, 99 340, 94 380 C 90 408, 88 432, 88 456"/>
+        <path id="l-life" class="pline"
+          d="M 116 258 C 108 295, 99 340, 94 380 C 90 408, 88 432, 88 456"/>
+
+        <!-- HEART LINE: near top of palm, pinky to index -->
+        <path id="h-heart" class="hit"
+          d="M 238 265 C 215 256, 188 252, 162 254 C 148 255, 136 258, 126 265"/>
+        <path id="l-heart" class="pline"
+          d="M 238 265 C 215 256, 188 252, 162 254 C 148 255, 136 258, 126 265"/>
+
+        <!-- HEAD LINE: from life-line origin area, across palm to right -->
+        <path id="h-head" class="hit"
+          d="M 118 272 C 150 276, 188 284, 222 292 C 238 296, 250 298, 258 298"/>
+        <path id="l-head" class="pline"
+          d="M 118 272 C 150 276, 188 284, 222 292 C 238 296, 250 298, 258 298"/>
+
+        <!-- FATE LINE: wrist center up to middle finger base -->
+        <path id="h-fate" class="hit"
+          d="M 162 458 C 163 422, 165 370, 167 318 C 169 278, 170 252, 170 220"/>
+        <path id="l-fate" class="pline"
+          d="M 162 458 C 163 422, 165 370, 167 318 C 169 278, 170 252, 170 220"/>
+
+        <!-- SUN LINE: lower right palm up to ring finger -->
+        <path id="h-sun" class="hit"
+          d="M 222 398 C 220 368, 217 332, 216 298 C 215 272, 215 254, 216 228"/>
+        <path id="l-sun" class="pline"
+          d="M 222 398 C 220 368, 217 332, 216 298 C 215 272, 215 254, 216 228"/>
+
+      </svg>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel">
+    <div id="prompt">
+      <span class="prompt-glyph">✦</span>
+      <p class="prompt-label">Touch a line to reveal its secrets</p>
+    </div>
+    <div id="reading">
+      <p class="r-eyebrow" id="r-ey"></p>
+      <h2 class="r-title"  id="r-tt"></h2>
+      <div class="r-rule"  id="r-rl"></div>
+      <p class="r-body"    id="r-bd"></p>
+      <span class="r-verdict" id="r-vd"></span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <button class="nb" data-key="life"
+      onclick="pick('life')"
+      style="--dc:var(--crimson)">
+      <span class="nb-dot" style="background:var(--crimson)"></span>Life
+    </button>
+    <button class="nb" data-key="heart"
+      onclick="pick('heart')"
+      style="--dc:var(--neon-pink)">
+      <span class="nb-dot" style="background:var(--neon-pink)"></span>Heart
+    </button>
+    <button class="nb" data-key="head"
+      onclick="pick('head')"
+      style="--dc:var(--sky-blue)">
+      <span class="nb-dot" style="background:var(--sky-blue)"></span>Head
+    </button>
+    <button class="nb" data-key="fate"
+      onclick="pick('fate')"
+      style="--dc:var(--bright-gold)">
+      <span class="nb-dot" style="background:var(--bright-gold)"></span>Fate
+    </button>
+    <button class="nb" data-key="sun"
+      onclick="pick('sun')"
+      style="--dc:var(--orange)">
+      <span class="nb-dot" style="background:var(--orange)"></span>Sun
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ─── DATA ─── */
+const DATA = {
+  life: {
+    ey:   'Vita',
+    tt:   'The Life Line',
+    col:  '#FF3355',
+    bd:   'Long and deeply scored, your life line traces a bold arc from the mount of Jupiter to the wrist — a mark of extraordinary vitality. This is not merely the record of years lived but of the force with which you inhabit them. A small forking near the midpoint signals a chosen reinvention, a deliberate shedding of one life for another. The line does not weaken after the fork — it widens. What you became surpassed what you were.',
+    vd:   'Uncommon resilience'
+  },
+  heart: {
+    ey:   'Cor',
+    tt:   'The Heart Line',
+    col:  '#FF44AA',
+    bd:   'Running deeply from beneath the little finger toward the mount of Jupiter, your heart line belongs to the conscious lover — one who gives with full awareness of the cost. The slight upward curve near the index finger is rare: it marks a capacity for devotion that outlasts its object. You have carried an attachment long after common sense counselled release. The line does not judge this. It simply records that your heart, once given, does not easily recall the gift.',
+    vd:   'Love freely, lastingly given'
+  },
+  head: {
+    ey:   'Mens',
+    tt:   'The Head Line',
+    col:  '#3388FF',
+    bd:   'Straight, long, and clearly marked — your head line runs nearly the full width of the palm without descending toward the mount of Luna. This is the hand of the empiricist: you think in evidence, in sequence, in consequence. You are suspicious of elegance that costs nothing. A fine branching near the terminus suggests that your logic is not cold — there is imagination threaded through it, arriving at correct conclusions by routes others cannot follow.',
+    vd:   'A formidable precision'
+  },
+  fate: {
+    ey:   'Fatum',
+    tt:   'The Fate Line',
+    col:  '#FFD060',
+    bd:   'Your fate line rises from the wrist itself, unattached to the mounts of Luna or Venus — the rarest origin. It speaks of a life authored from within rather than shaped by the expectations of others or the currents of circumstance. There is a distinct interruption around the thirtieth year: not a rupture but a pivot, a moment when the work you had been doing clarified into the work you were meant to do. The line that emerges from that break is the stronger one.',
+    vd:   'A destiny self-written'
+  },
+  sun: {
+    ey:   'Sol',
+    tt:   'The Sun Line',
+    col:  '#FF7700',
+    bd:   'Few carry a sun line as clearly defined as this one. Running parallel to the fate line toward the mount of Apollo, it marks a life touched not merely by success but by the particular quality of being seen — of leaving an impression that persists. Your gifts are expressive and aesthetic. There is work in you not yet fully externalized; the line suggests it is gathering form. When it finds its final shape, it will find a wide and attentive audience.',
+    vd:   'The gift of radiance'
+  }
+};
+
+/* ─── SPARKLES ─── */
+(function () {
+  const colors = ['#fff','#FF44AA','#3388FF','#FFD060','#CC88FF','#FF7700','#00BBDD'];
+  const f = document.getElementById('sparkle-field');
+  for (let i = 0; i < 42; i++) {
+    const el = document.createElement('div');
+    el.className = 'sp';
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const sz = (4 + Math.random() * 7) + 'px';
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --d:${2.5 + Math.random()*4.5}s;
+      --dl:${Math.random()*6}s;
+      --c:${c};
+      --s:${sz};
+      width:${sz}; height:${sz};
+    `;
+    f.appendChild(el);
+  }
+})();
+
+/* ─── TRANSITIONS ─── */
+document.getElementById('begin-btn').addEventListener('click', function () {
+  document.getElementById('intro').classList.add('exit');
+  document.getElementById('room').classList.add('open');
+});
+
+/* ─── LINE SELECTION ─── */
+let active = null;
+
+function pick(key) {
+  if (active === key) return;
+  active = key;
+
+  /* reset all lines and buttons */
+  document.querySelectorAll('.pline').forEach(el => el.classList.remove('lit'));
+  document.querySelectorAll('.nb').forEach(el => el.classList.remove('on'));
+
+  /* activate */
+  document.getElementById('l-' + key).classList.add('lit');
+  document.querySelector('.nb[data-key="' + key + '"]').classList.add('on');
+
+  /* fill reading panel */
+  const d = DATA[key];
+  document.getElementById('r-ey').textContent = d.ey;
+  document.getElementById('r-ey').style.color = d.col;
+  document.getElementById('r-tt').textContent = d.tt;
+  document.getElementById('r-tt').style.color = d.col;
+  document.getElementById('r-rl').style.background = d.col;
+  document.getElementById('r-bd').textContent = d.bd;
+  document.getElementById('r-vd').textContent = d.vd;
+  document.getElementById('r-vd').style.color = d.col;
+  document.getElementById('r-vd').style.borderColor = d.col;
+
+  document.getElementById('prompt').style.display = 'none';
+  const r = document.getElementById('reading');
+  r.classList.remove('show');
+  void r.offsetHeight; /* force reflow for re-animation */
+  r.classList.add('show');
+}
+
+/* ─── SVG HIT AREAS ─── */
+['life','heart','head','fate','sun'].forEach(key => {
+  const hit = document.getElementById('h-' + key);
+  const line = document.getElementById('l-' + key);
+  hit.addEventListener('click', () => pick(key));
+  hit.addEventListener('mouseenter', () => line.classList.add('lit'));
+  hit.addEventListener('mouseleave', () => {
+    if (active !== key) line.classList.remove('lit');
+  });
+});
+</script>
+</body>
+</html>
