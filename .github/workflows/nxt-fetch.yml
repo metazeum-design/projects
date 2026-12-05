@@ -17,9 +17,9 @@ jobs:
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
           while read id; do
             [ -z "$id" ] && continue; [ -f clips/$id.mp4 ] && continue
-            curl -sSL -A "$UA" -o raw.mp4 "https://www.pexels.com/download/video/$id/" -w "$id %{http_code} %{url_effective}\n" || true
+            curl -sSL --retry 2 -A "$UA" -o raw.mp4 "https://www.pexels.com/download/video/$id/" -w "$id %{http_code} %{url_effective}\n" || true
             ls -la raw.mp4
-            ffmpeg -v error -y -i raw.mp4 -t 10 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" -an -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p clips/$id.mp4 || echo "FAIL $id"
+            ffmpeg -nostdin -v error -y -i raw.mp4 -t 10 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" -an -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p clips/$id.mp4 || echo "FAIL $id"
             rm -f raw.mp4
           done < ids.txt
           ls -la clips
